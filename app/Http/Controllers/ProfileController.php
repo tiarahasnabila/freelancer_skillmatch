@@ -208,21 +208,16 @@ class ProfileController extends Controller
             return false;
         }
 
-        // Option 1: Check by role field (uncomment if you have 'role' column in users table)
-        // return $user->role === 'admin';
+        // Cek berdasarkan kolom 'role' atau daftar email admin
+        if ($user->role === 'admin') {
+            return true;
+        }
 
-        // Option 2: Check by specific admin emails
         $adminEmails = [
+            'admin@gmail.com',
             'admin@freelance.com',
             'superadmin@freelance.com',
-            // Add more admin emails as needed
         ];
         return in_array($user->email, $adminEmails);
-
-        // Option 3: Check by user_type field (uncomment if you have 'user_type' column)
-        // return $user->user_type === 'admin';
-
-        // Option 4: Check by is_admin boolean field (uncomment if you have 'is_admin' column)
-        // return $user->is_admin === true;
     }
 }

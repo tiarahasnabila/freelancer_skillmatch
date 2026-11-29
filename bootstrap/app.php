@@ -17,10 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
 
-        // Tambahan opsional jika masih ada kendala CSRF di broadcasting
-        // $middleware->validateCsrfTokens(except: [
-        //     'broadcasting/auth',
-        // ]);
+        // Pastikan broadcasting/auth tidak terhalang CSRF saat connect ke Reverb
+        $middleware->validateCsrfTokens(except: [
+            'broadcasting/auth',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

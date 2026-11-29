@@ -8,22 +8,49 @@ use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
-    // ambil semua notifikasi user login
-public function index()
-{
-    return Notification::where('user_id', Auth::id())
-        ->orderBy('created_at', 'desc')
-        ->get();
-}
+    // Ambil daftar notifikasi untuk user login
+    public function index()
+    {
+        $notifications = Notification::where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
 
-// tandai notifikasi sudah dibaca
-public function markAsRead($id)
-{
-    $notification = Notification::where('user_id', Auth::id())
-        ->findOrFail($id);
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json($notifications);
+        }
 
-    $notification->update(['is_read' => true]);
+        return view('notifications.index', compact('notifications'));
+    }
 
-    return response()->json(['success' => true]);
-}
+    // Tandai satu notifikasi sudah dibaca
+    public function markAsRead($id)
+    {
+        $notification = Notification::where('user_id', Auth::id())->findOrFail($id);
+        $notification->update(['is_read' => true]);
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        if ($notification->link_url) {
+            return redirect($notification->link_url);
+        }
+
+        return back();
+    }
+
+    // Tandai semua notifikasi milik user sudah dibaca
+    public function markAllAsRead()
+    {
+        Notification::where('user_id', Auth::id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        return back();
+    }
 }

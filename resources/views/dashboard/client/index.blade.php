@@ -19,7 +19,7 @@
             <iconify-icon icon="material-symbols:chat"></iconify-icon>
         </div>
         <span class="nav-text">Chat</span>
-        <span class="nav-badge">3</span>
+        <span class="nav-badge" id="chat-badge" style="{{ ($unreadChatCount ?? 0) > 0 ? '' : 'display: none;' }}">{{ $unreadChatCount ?? 0 }}</span>
     </a>
     <a href="{{ route('client.order') }}" class="nav-item {{ request()->routeIs('client.order*') ? 'active' : '' }}">
         <div class="nav-icon">
@@ -30,6 +30,12 @@
 @endsection
 
 @section('content')
+@include('partials.dashboard-greeting', [
+    'role' => 'client',
+    'stats' => [
+        ['value' => $jobs->count(), 'label' => 'Jasa tersedia'],
+    ],
+])
 <!-- Embed jobs data in a script tag for JavaScript access -->
 <script id="jobs-data" type="application/json"> {{-- Data jobs dikirim dari controller untuk dirender via JS --}}
 {!! json_encode($jobs->map(function($job) {
@@ -209,11 +215,11 @@
 </div>
 
 <!-- Talent Grid with Data from Jobs -->
-<div class="talents-section">
+<div class="talents-section" id="talents">
     <div class="talent-slider-container">
         <div class="talent-slider-wrapper" id="talentSlider">
             @php
-                $jobsPerSlide = 3;
+                $jobsPerSlide = 4;
                 $totalSlides = ceil($jobs->count() / $jobsPerSlide);
             @endphp
 
@@ -239,8 +245,8 @@
                                     <img src="{{ Storage::url($job->image) }}" alt="{{ $job->title }}">
                                 @else
                                     {{-- Placeholder if no image --}}
-                                    <div style="width: 100%; height: 100%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
-                                        <iconify-icon icon="material-symbols:image-not-supported" style="font-size: 3rem;"></iconify-icon>
+                                    <div style="width: 100%; height: 100%; background: var(--bg-muted, #f1f5f9); display: flex; align-items: center; justify-content: center; color: var(--text-muted, #94a3b8);">
+                                        <iconify-icon icon="material-symbols:image-not-supported" style="font-size: 2.2rem;"></iconify-icon>
                                     </div>
                                 @endif
                             </div>
@@ -320,22 +326,55 @@
 
 .skills-slider-container {
     position: relative;
-    overflow: hidden;
     border-radius: 12px;
 }
 
+/* Fade edges to hint that the strip is scrollable */
+.skills-slider-container::before,
+.skills-slider-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    z-index: 5;
+    pointer-events: none;
+}
+.skills-slider-container::before { left: 0; background: linear-gradient(90deg, var(--bg-primary), transparent); }
+.skills-slider-container::after { right: 0; background: linear-gradient(270deg, var(--bg-primary), transparent); }
+
 .skills-slider-wrapper {
     display: flex;
-    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    will-change: transform;
+    gap: 1rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1rem 0.5rem;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+}
+.skills-slider-wrapper::-webkit-scrollbar { display: none; }
+
+.skills-slider-wrapper.dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+    user-select: none;
 }
 
+/* Flatten the old slide groups so all cards sit in one scrollable row */
 .skills-slide {
-    min-width: 100%;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1.5rem;
-    padding: 1rem 0;
+    display: contents;
+}
+
+.skills-slider-wrapper .skill-card {
+    flex: 0 0 140px;
+    scroll-snap-align: start;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .slider-nav {
@@ -375,15 +414,15 @@
 }
 
 .slider-nav.prev {
-    left: -22px;
+    left: -10px;
 }
 
 .slider-nav.next {
-    right: -22px;
+    right: -10px;
 }
 
 .slide-indicators {
-    display: flex;
+    display: none; /* not needed with free scrolling */
     justify-content: center;
     gap: 0.5rem;
     margin-top: 1.5rem;
@@ -732,7 +771,7 @@
 .talents-section {
     background: var(--bg-primary);
     border-radius: 16px;
-    padding: 2rem;
+    padding: 1.5rem;
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-light);
     overflow-x: hidden;
@@ -752,36 +791,35 @@
 .talent-slide {
     min-width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
 }
 
 .talent-card {
     background: var(--bg-primary);
-    border-radius: 16px;
-    padding: 0; /* Remove padding to allow image to be edge-to-edge */
+    border-radius: 14px;
+    padding: 0;
     position: relative;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
-    min-height: 380px; /* Increased height */
     height: 100%;
-    overflow: hidden; /* Ensure content doesn't spill out */
+    overflow: hidden;
 }
 
 .talent-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-md);
     border-color: var(--primary-color);
 }
 
 .talent-image-container {
     width: 100%;
-    height: 200px;
+    height: 135px;
     overflow: hidden;
-    background: #f1f5f9;
+    background: var(--bg-muted, #f1f5f9);
     position: relative;
     flex-shrink: 0;
 }
@@ -794,11 +832,11 @@
 }
 
 .talent-card:hover .talent-image-container img {
-    transform: scale(1.05);
+    transform: scale(1.04);
 }
 
 .talent-content {
-    padding: 1.5rem;
+    padding: 0.85rem 1rem 1rem;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
@@ -807,52 +845,62 @@
 .talent-header {
     display: flex;
     justify-content: space-between;
-    align-items: center; /* Better alignment */
-    margin-bottom: 0.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
 }
 
 .talent-skill-badge {
-    background: var(--primary-color);
-    color: white;
-    padding: 0.3rem 0.8rem;
+    background: rgba(56, 193, 185, 0.12);
+    color: var(--primary-color);
+    padding: 0.2rem 0.55rem;
     border-radius: 50px;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: capitalize;
     display: inline-block;
+    white-space: nowrap;
 }
 
 .talent-name {
-    font-size: 1rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-secondary);
     text-align: right;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 55%;
 }
 
 .talent-project-link {
     color: var(--text-primary);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     text-decoration: none;
     font-weight: 700;
-    margin-bottom: 0.5rem;
-    display: block;
-    line-height: 1.4;
+    margin-bottom: 0.35rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
     transition: color 0.2s ease;
 }
 
 .talent-project-link:hover {
     color: var(--primary-color);
+    text-decoration: underline;
 }
 
 .talent-description {
     color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.6;
-    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-bottom: 0.75rem;
     flex-grow: 1;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -861,14 +909,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     margin-top: auto;
     border-top: 1px solid var(--border-light);
-    padding-top: 1rem;
+    padding-top: 0.65rem;
 }
 
 .talent-price {
     color: var(--primary-color);
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -877,57 +926,20 @@
     background: var(--bg-secondary);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
-    padding: 0.5rem 1.2rem;
-    border-radius: 8px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     transition: all 0.2s ease;
+    white-space: nowrap;
+    width: auto;
 }
 
 .talent-profile-btn:hover {
     background: var(--primary-color);
     color: white;
     border-color: var(--primary-color);
-}    word-break: break-all;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-}
-
-.talent-project-link:hover {
-    text-decoration: underline;
-}
-
-.talent-price {
-    color: var(--primary-color);
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: right;
-    white-space: nowrap;
-    margin-bottom: 1rem;
-    margin-top: auto;
-    min-height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-.talent-profile-btn {
-    background: var(--secondary-color);
-    color: white;
-    border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 10px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
-    width: 100%;
-}
-
-.talent-profile-btn:hover {
-    background: var(--secondary-hover);
     transform: translateY(-1px);
 }
 
@@ -977,10 +989,17 @@
 }
 
 /* Responsive */
+@media (max-width: 1200px) {
+    .talent-slide {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+}
+
 @media (max-width: 1024px) {
     .talent-slide {
         grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem;
+        gap: 1rem;
     }
 
     .skills-slide {
@@ -1147,40 +1166,68 @@ document.addEventListener('DOMContentLoaded', function() {
     const talentSlider = document.getElementById('talentSlider');
 
     // Skills slider functions
+    // Skills strip: native horizontal scroll (touch/trackpad/wheel), drag with mouse, arrow buttons
     function updateSkillsSlider() {
         if (!skillsSlider) return;
+        const max = skillsSlider.scrollWidth - skillsSlider.clientWidth - 2;
+        if (prevBtn) prevBtn.classList.toggle('disabled', skillsSlider.scrollLeft <= 2);
+        if (nextBtn) nextBtn.classList.toggle('disabled', skillsSlider.scrollLeft >= max);
+    }
 
-        const translateX = -currentSlide * 100;
-        skillsSlider.style.transform = `translateX(${translateX}%)`;
+    function scrollSkills(direction) {
+        if (!skillsSlider) return;
+        skillsSlider.scrollBy({ left: direction * skillsSlider.clientWidth * 0.8, behavior: 'smooth' });
+    }
 
-        // Update navigation buttons
-        if (prevBtn) {
-            prevBtn.classList.toggle('disabled', currentSlide === 0);
-        }
-        if (nextBtn) {
-            nextBtn.classList.toggle('disabled', currentSlide === totalSlides - 1);
-        }
+    function nextSkillsSlide() { scrollSkills(1); }
+    function prevSkillsSlide() { scrollSkills(-1); }
 
-        // Update indicators
-        indicators.forEach((indicator, index) => {
-            if (indicator) {
-                indicator.classList.toggle('active', index === currentSlide);
+    if (skillsSlider) {
+        skillsSlider.addEventListener('scroll', updateSkillsSlider, { passive: true });
+        window.addEventListener('resize', updateSkillsSlider);
+
+        // Vertical mouse wheel -> horizontal scroll
+        skillsSlider.addEventListener('wheel', function(e) {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                const atStart = skillsSlider.scrollLeft <= 0 && e.deltaY < 0;
+                const atEnd = skillsSlider.scrollLeft >= skillsSlider.scrollWidth - skillsSlider.clientWidth - 1 && e.deltaY > 0;
+                if (!atStart && !atEnd) {
+                    e.preventDefault();
+                    skillsSlider.scrollLeft += e.deltaY;
+                }
             }
+        }, { passive: false });
+
+        // Click & drag to scroll
+        let isDown = false, startX = 0, startScroll = 0, dragged = false;
+        skillsSlider.addEventListener('mousedown', function(e) {
+            isDown = true;
+            dragged = false;
+            startX = e.pageX;
+            startScroll = skillsSlider.scrollLeft;
         });
-    }
-
-    function nextSkillsSlide() {
-        if (currentSlide < totalSlides - 1) {
-            currentSlide++;
-            updateSkillsSlider();
-        }
-    }
-
-    function prevSkillsSlide() {
-        if (currentSlide > 0) {
-            currentSlide--;
-            updateSkillsSlider();
-        }
+        window.addEventListener('mousemove', function(e) {
+            if (!isDown) return;
+            const dx = e.pageX - startX;
+            if (Math.abs(dx) > 5) {
+                dragged = true;
+                skillsSlider.classList.add('dragging');
+            }
+            if (dragged) skillsSlider.scrollLeft = startScroll - dx;
+        });
+        window.addEventListener('mouseup', function() {
+            if (!isDown) return;
+            isDown = false;
+            skillsSlider.classList.remove('dragging');
+        });
+        // Don't select a skill when the user was dragging
+        skillsSlider.addEventListener('click', function(e) {
+            if (dragged) {
+                e.stopPropagation();
+                e.preventDefault();
+                dragged = false;
+            }
+        }, true);
     }
 
     // Talent slider functions
@@ -1564,8 +1611,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (indicator) {
             indicator.addEventListener('click', function(e) {
                 e.preventDefault();
-                currentSlide = index;
-                updateSkillsSlider();
+
             });
         }
     });

@@ -55,11 +55,36 @@ class ChatController extends Controller
             ])->find($chats->first()->id);
         }
 
+        // Jika ada chat aktif, tandai semua pesan yang belum dibaca sebagai sudah dibaca
+        if ($activeChat) {
+            $activeChat->messages()
+                ->where('sender_id', '!=', $userId)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+
+            Notification::where('user_id', $userId)
+                ->where('type', 'message')
+                ->where('link_url', 'like', '%' . $activeChat->id . '%')
+                ->where('is_read', false)
+                ->update(['is_read' => true]);
+        }
+
         return view('chat.index', compact('chats', 'activeChat', 'availableJobs'));
     }
 
     public function show(Chat $chat)
     {
+        $chat->messages()
+            ->where('sender_id', '!=', Auth::id())
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        Notification::where('user_id', Auth::id())
+            ->where('type', 'message')
+            ->where('link_url', 'like', '%' . $chat->id . '%')
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
         $messages = $chat->messages()
                          ->with('sender.profile')
                          ->orderBy('created_at')
@@ -130,8 +155,8 @@ class ChatController extends Controller
 
     public function storeMessage(Request $request, Chat $chat)
 {
-    // Jika request datang dari AJAX (chat.js), arahkan ke fungsi sendMessage
-    if ($request->expectsJson()) {
+    // Jika request datang dari AJAX (fetch / axios / chat.js), arahkan ke fungsi sendMessage
+    if ($request->expectsJson() || $request->ajax() || $request->wantsJson() || $request->isJson()) {
         return $this->sendMessage($request, $chat);
     }
 
@@ -148,7 +173,16 @@ class ChatController extends Controller
     ]);
 
     $chat->touch();
-    broadcast(new MessageSent($message))->toOthers();
+    $message->load('sender.profile');
+    broadcast(new MessageSent($message));
+
+    $notification = Notification::create([
+        'user_id'  => $receiverId,
+        'type'     => 'message',
+        'content'  => Auth::user()->name . ' mengirim pesan baru',
+        'link_url' => route('chat.show', $chat->id),
+    ]);
+    broadcast(new NotificationSent($notification));
 
     return back()->with('success', 'Pesan berhasil dikirim');
 }
@@ -169,13 +203,12 @@ class ChatController extends Controller
     ]);
 
     $chat->touch();
+    $message->load('sender.profile');
 
-    // broadcast ini akan mengirim data ke Reverb
-    // toOthers() artinya si pengirim tidak akan menerima event ini via websocket 
-    // karena dia sudah update UI duluan via JS (optimistic update)
-    broadcast(new MessageSent($message))->toOthers();
+    // broadcast ini akan mengirim data ke Reverb untuk semua partisipan di chat
+    broadcast(new MessageSent($message));
 
-    // Notifikasi (Opsional)
+    // Notifikasi ke lawan chat
     $notification = Notification::create([
         'user_id'  => $receiverId,
         'type'     => 'message',
@@ -186,16 +219,18 @@ class ChatController extends Controller
 
     return response()->json([
         'success' => true,
-        'message' => $message // Eloquent akan otomatis kirim format JSON yang benar
+        'message' => $message
     ]);
 }
 
     public function markAsRead(Message $message)
     {
-        // $this->authorize('view', $message->chat);
-
         if (is_null($message->read_at)) {
             $message->update(['read_at' => now()]);
+        }
+
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true]);
         }
 
         return back();

@@ -42,15 +42,29 @@ class MessageSent implements ShouldBroadcastNow
     /**
      * Data yang dikirim ke frontend
      */
-    // app/Events/MessageSent.php
-public function broadcastWith()
-{
-    return [
-        'id' => $this->message->id,
-        'chat_id' => $this->message->chat_id,
-        'sender_id' => $this->message->sender_id, // Pastikan ini ada!
-        'content' => $this->message->content,
-        'created_at' => $this->message->created_at->toISOString(),
-    ];
+    public function broadcastWith()
+    {
+        $this->message->loadMissing('sender.profile');
+
+        $payload = [
+            'id' => $this->message->id,
+            'chat_id' => $this->message->chat_id,
+            'sender_id' => $this->message->sender_id,
+            'receiver_id' => $this->message->receiver_id,
+            'content' => $this->message->content,
+            'created_at' => $this->message->created_at ? $this->message->created_at->toISOString() : now()->toISOString(),
+            'sender' => [
+                'id' => $this->message->sender?->id,
+                'name' => $this->message->sender?->name ?? 'User',
+                'profile' => [
+                    'avatar_url' => $this->message->sender?->profile?->avatar_url ?? null,
+                ],
+            ],
+        ];
+
+        return array_merge($payload, [
+            'message' => $payload,
+        ]);
+    }
 }
-}
+

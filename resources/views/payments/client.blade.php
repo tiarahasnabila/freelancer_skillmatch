@@ -16,7 +16,7 @@
 <a href="{{ route('client.chat') }}" class="nav-item {{ request()->routeIs('client.chat') ? 'active' : '' }}">
     <div class="nav-icon"><iconify-icon icon="material-symbols:chat"></iconify-icon></div>
     <span class="nav-text">Chat</span>
-    <span class="nav-badge">3</span>
+    <span class="nav-badge" id="chat-badge" style="{{ ($unreadChatCount ?? 0) > 0 ? '' : 'display: none;' }}">{{ $unreadChatCount ?? 0 }}</span>
 </a>
 <a href="{{ route('client.order') }}" class="nav-item {{ request()->routeIs('client.order') ? 'active' : '' }}">
     <div class="nav-icon"><iconify-icon icon="material-symbols:list-alt"></iconify-icon></div>

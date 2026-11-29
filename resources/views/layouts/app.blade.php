@@ -37,9 +37,69 @@
         @endif
 
         <div class="navbar-right">
-            {{-- Notification Icon (Penting untuk realtime notification) --}}
-            <div class="navbar-notifications mr-4">
-                <iconify-icon icon="material-symbols:notifications-outline" class="text-2xl"></iconify-icon>
+            {{-- Theme Toggle (Light / Dark Mode) --}}
+            <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Ganti Tema" title="Ganti Mode Gelap / Terang">
+                <iconify-icon icon="material-symbols:dark-mode-outline" id="theme-icon-dark"></iconify-icon>
+                <iconify-icon icon="material-symbols:light-mode-outline" id="theme-icon-light" style="display: none;"></iconify-icon>
+            </button>
+
+            {{-- Notification Icon & Dropdown --}}
+            <div class="navbar-notifications" id="notif-wrapper">
+                <button type="button" class="notif-btn" id="notif-btn" aria-label="Notifikasi">
+                    <iconify-icon icon="material-symbols:notifications-outline"></iconify-icon>
+                    <span class="notif-badge" id="notif-badge" style="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'display: none;' }}">
+                        {{ ($unreadNotificationCount ?? 0) > 99 ? '99+' : ($unreadNotificationCount ?? 0) }}
+                    </span>
+                </button>
+
+                {{-- Notification Dropdown --}}
+                <div class="notif-dropdown" id="notif-dropdown">
+                    <div class="notif-header">
+                        <div class="notif-header-title">
+                            <span>Notifikasi</span>
+                            <span class="notif-count-pill" id="notif-count-pill" style="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'display: none;' }}">
+                                {{ ($unreadNotificationCount ?? 0) }} baru
+                            </span>
+                        </div>
+                        <button type="button" class="notif-mark-read-btn" id="mark-all-read-btn" title="Tandai semua dibaca">
+                            <iconify-icon icon="material-symbols:done-all"></iconify-icon>
+                            <span>Tandai dibaca</span>
+                        </button>
+                    </div>
+
+                    <div class="notif-body" id="notif-list">
+                        @forelse($recentNotifications ?? [] as $notif)
+                            <a href="{{ route('notifications.read', $notif->id) }}" class="notif-item {{ !$notif->is_read ? 'unread' : '' }}" data-id="{{ $notif->id }}">
+                                <div class="notif-item-icon {{ $notif->type === 'message' ? 'icon-message' : ($notif->type === 'offer' ? 'icon-offer' : 'icon-default') }}">
+                                    @if($notif->type === 'message')
+                                        <iconify-icon icon="material-symbols:chat-bubble-outline"></iconify-icon>
+                                    @elseif($notif->type === 'offer')
+                                        <iconify-icon icon="material-symbols:local-offer-outline"></iconify-icon>
+                                    @else
+                                        <iconify-icon icon="material-symbols:notifications-outline"></iconify-icon>
+                                    @endif
+                                </div>
+                                <div class="notif-item-content">
+                                    <div class="notif-item-header">
+                                        <span class="notif-type-tag {{ $notif->type === 'message' ? 'tag-message' : ($notif->type === 'offer' ? 'tag-offer' : '') }}">
+                                            {{ $notif->type === 'message' ? 'Pesan Baru' : ($notif->type === 'offer' ? 'Penawaran' : 'Info') }}
+                                        </span>
+                                        <span class="notif-time">{{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}</span>
+                                    </div>
+                                    <p class="notif-text">{{ $notif->content }}</p>
+                                </div>
+                                @if(!$notif->is_read)
+                                    <span class="notif-unread-dot" title="Belum dibaca"></span>
+                                @endif
+                            </a>
+                        @empty
+                            <div class="notif-empty" id="notif-empty">
+                                <iconify-icon icon="material-symbols:notifications-off-outline" class="notif-empty-icon"></iconify-icon>
+                                <p>Tidak ada notifikasi baru</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
             </div>
 
             <a href="{{ route('profile.edit') }}" class="navbar-profile">
@@ -50,9 +110,9 @@
                 @endif
             </a>
 
-            <form method="POST" action="{{ route('logout') }}" class="navbar-logout-form">
+            <form method="POST" action="{{ route('logout') }}" id="global-logout-form" class="navbar-logout-form">
                 @csrf
-                <button type="submit" class="navbar-logout" onclick="return confirm('Apakah anda yakin ingin keluar?')">
+                <button type="button" class="navbar-logout" onclick="openLogoutModal()">
                     <iconify-icon icon="material-symbols:logout"></iconify-icon>
                     <span>Log Out</span>
                 </button>
@@ -71,17 +131,6 @@
         @yield('content')
     </main>
 
-    <script>
-        // Global configuration for Laravel Echo and User ID
-        window.Laravel = {
-            userId: @json(auth()->id()), // ID user untuk channel private
-            csrfToken: '{{ csrf_token() }}'
-        };
-    </script>
-
-    {{-- Pastikan Vite memuat app.js yang berisi konfigurasi Echo/Reverb --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
     @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -94,8 +143,6 @@
 
             // Search functionality (Debounce)
             const searchInput = document.getElementById('globalSearch');
-            const searchBtn = document.getElementById('searchBtn');
-
             if (searchInput) {
                 let searchTimeout;
                 const performSearch = (query) => {

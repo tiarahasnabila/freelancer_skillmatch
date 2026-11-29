@@ -15,6 +15,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\OfferController;
+use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -53,17 +54,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/{chat}', [ChatController::class, 'show'])->name('show');
         Route::post('/', [ChatController::class, 'store'])->name('store');
         Route::post('/{chat}/messages', [ChatController::class, 'storeMessage'])->name('message.store');
+        Route::post('/{chat}/send', [ChatController::class, 'storeMessage'])->name('send');
         Route::patch('/messages/{message}/read', [ChatController::class, 'markAsRead'])->name('message.read');
+        Route::get('/start/{job}', [JobController::class, 'startChat'])->name('start');
+    });
 
-    //     Route::get('/chat/freelancer/{freelancer}', [ChatController::class, 'openWithFreelancer'])
-    // ->name('chat.with.freelancer');
-
-        //tambahan
-        Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-        Route::get('/chat/{chat}', [ChatController::class, 'show'])->name('chat.show');
-         // Tambahkan route POST untuk mengirim pesan
-        Route::post('/chat/{chat}/send', [ChatController::class, 'storeMessage'])->name('chat.store');
-        Route::get('/chat/start/{job}', [JobController::class, 'startChat'])->name('chat.start');
+    // GLOBAL NOTIFICATION ROUTES
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('readAll');
+        Route::match(['get', 'post'], '/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
     });
 
     // GLOBAL OFFER ROUTES (accessible by both client and freelancer)

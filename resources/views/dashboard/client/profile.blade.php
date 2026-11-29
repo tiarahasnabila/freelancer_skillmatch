@@ -701,9 +701,9 @@ body {
         </div>
 
         <!-- Logout Form -->
-        <form method="POST" action="{{ route('logout') }}" class="navbar-logout-form">
+        <form method="POST" action="{{ route('logout') }}" id="global-logout-form" class="navbar-logout-form">
             @csrf
-            <button type="submit" class="navbar-logout" onclick="return confirmLogout()">
+            <button type="button" class="navbar-logout" onclick="openLogoutModal()">
                 <iconify-icon icon="material-symbols:logout"></iconify-icon>
                 Log Out
             </button>
@@ -1043,6 +1043,10 @@ document.addEventListener('keydown', function(e) {
 
 // Logout confirmation
 function confirmLogout() {
+    if (typeof openLogoutModal === 'function') {
+        openLogoutModal();
+        return false;
+    }
     return confirm('Are you sure you want to log out?');
 }
 

@@ -17,9 +17,10 @@ class JobController extends Controller
     //halaman freelancer:list job milik freelancer
     public function index()
     {
-        $jobs = Job::where('freelancer_id', Auth::id())
-        ->latest()
-        ->get();
+        $jobs = Job::with('category')
+            ->where('freelancer_id', Auth::id())
+            ->latest()
+            ->get();
         return view('jobs.index', compact('jobs'));
     }
 

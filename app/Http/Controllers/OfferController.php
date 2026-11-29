@@ -6,6 +6,9 @@ use App\Models\Offer;
 use App\Models\Job;
 use App\Models\Chat;
 use App\Models\Message;
+use App\Models\Notification;
+use App\Events\OfferSent;
+use App\Events\NotificationSent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -71,7 +74,7 @@ class OfferController extends Controller
         ]);
 
         // Buat message yang mereferensikan offer ini
-        Message::create([
+        $msg = Message::create([
             'sender_id'   => Auth::id(),
             'receiver_id' => $request->client_id,
             'content'     => 'Penawaran baru telah dibuat', // Berikan nilai content yang valid
@@ -79,7 +82,20 @@ class OfferController extends Controller
             'chat_id'     => $chat->id, // Sekarang ada chat_id yang valid
         ]);
 
-        // return redirect()->route('chat.index')->with('success', 'Offer berhasil dibuat.');
+        $chat->touch();
+
+        // Broadcast event OfferSent agar layar client otomatis memuat/menampilkan penawaran baru
+        broadcast(new OfferSent($offer, $chat->id));
+
+        // Kirim notifikasi realtime ke client
+        $notification = Notification::create([
+            'user_id'  => $request->client_id,
+            'type'     => 'offer',
+            'content'  => Auth::user()->name . ' mengirim penawaran baru: ' . $offer->title,
+            'link_url' => route('chat.show', $chat->id),
+        ]);
+        broadcast(new NotificationSent($notification));
+
         return response()->json(['success' => true, 'message' => 'Penawaran berhasil dibuat.']);
     }
 

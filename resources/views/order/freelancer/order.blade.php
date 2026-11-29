@@ -20,7 +20,7 @@
             <iconify-icon icon="material-symbols:chat"></iconify-icon>
         </div>
         <span class="nav-text">Chat</span>
-        <span class="nav-badge">3</span>
+        <span class="nav-badge" id="chat-badge" style="{{ ($unreadChatCount ?? 0) > 0 ? '' : 'display: none;' }}">{{ $unreadChatCount ?? 0 }}</span>
     </a>
     <a href="#" class="nav-item {{ request()->routeIs('freelancer.order') ? 'active' : '' }}">
         <div class="nav-icon">
@@ -48,12 +48,13 @@
 <style>
     /* Order-specific styles */
     .orders-section {
-        background: white;
+        background: var(--bg-primary);
         border-radius: 16px;
         padding: 2rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        border: 1px solid #f1f5f9;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
         overflow: hidden;
+        color: var(--text-primary);
     }
 
     .section-header {
@@ -62,13 +63,13 @@
         align-items: center;
         margin-bottom: 2rem;
         padding-bottom: 1rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid var(--border-color);
     }
 
     .section-title {
         font-size: 1.8rem;
         font-weight: 700;
-        color: #1e293b;
+        color: var(--text-primary);
         display: flex;
         align-items: center;
         gap: 0.75rem;
@@ -76,7 +77,7 @@
 
     .section-title iconify-icon {
         font-size: 2rem;
-        color: #38C1B9;
+        color: var(--primary-color);
     }
 
     .filter-buttons {
@@ -87,9 +88,9 @@
 
     .filter-btn {
         padding: 0.5rem 1rem;
-        border: 1px solid #e2e8f0;
-        background: white;
-        color: #64748b;
+        border: 1px solid var(--border-color);
+        background: var(--bg-primary);
+        color: var(--text-secondary);
         border-radius: 8px;
         font-size: 0.85rem;
         font-weight: 500;
@@ -98,14 +99,14 @@
     }
 
     .filter-btn:hover {
-        border-color: #38C1B9;
-        color: #38C1B9;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
     }
 
     .filter-btn.active {
-        background: #38C1B9;
+        background: var(--primary-color);
         color: white;
-        border-color: #38C1B9;
+        border-color: var(--primary-color);
     }
 
     .orders-grid {
@@ -114,20 +115,21 @@
     }
 
     .order-card {
-        background: white;
-        border: 1px solid #e2e8f0;
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
         border-radius: 12px;
         padding: 1.5rem;
         transition: all 0.3s ease;
         cursor: pointer;
         position: relative;
         overflow: hidden;
+        color: var(--text-primary);
     }
 
     .order-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-        border-color: #38C1B9;
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
     }
 
     .order-card::before {
@@ -137,7 +139,7 @@
         left: 0;
         width: 4px;
         height: 100%;
-        background: #38C1B9;
+        background: var(--primary-color);
         opacity: 0;
         transition: opacity 0.3s ease;
     }
@@ -156,13 +158,13 @@
     .order-date {
         font-size: 1.1rem;
         font-weight: 600;
-        color: #1e293b;
+        color: var(--text-primary);
         margin-bottom: 0.25rem;
     }
 
     .order-day {
         font-size: 0.85rem;
-        color: #64748b;
+        color: var(--text-secondary);
     }
 
     .order-status {
@@ -174,28 +176,28 @@
     }
 
     .status-paid {
-        background: rgba(34, 197, 94, 0.1);
-        color: #16a34a;
-        border: 1px solid rgba(34, 197, 94, 0.2);
+        background: rgba(34, 197, 94, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
     .status-dp {
-        background: rgba(251, 191, 36, 0.1);
-        color: #d97706;
-        border: 1px solid rgba(251, 191, 36, 0.2);
+        background: rgba(251, 191, 36, 0.15);
+        color: #f59e0b;
+        border: 1px solid rgba(251, 191, 36, 0.3);
     }
 
     .status-failed,
     .status-unpaid {
-        background: rgba(239, 68, 68, 0.1);
-        color: #dc2626;
-        border: 1px solid rgba(239, 68, 68, 0.2);
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
     }
 
     .status-completed {
-        background: rgba(34, 197, 94, 0.1);
-        color: #16a34a;
-        border: 1px solid rgba(34, 197, 94, 0.2);
+        background: rgba(34, 197, 94, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
     .order-content {
@@ -204,7 +206,7 @@
 
     .order-category {
         display: inline-block;
-        background: #38C1B9;
+        background: var(--primary-color);
         color: white;
         padding: 0.3rem 0.6rem;
         border-radius: 6px;
@@ -216,14 +218,14 @@
 
     .order-freelancer {
         font-size: 0.9rem;
-        color: #64748b;
+        color: var(--text-secondary);
         margin-bottom: 0.5rem;
     }
 
     .order-title {
         font-size: 1rem;
         font-weight: 600;
-        color: #1e293b;
+        color: var(--text-primary);
         line-height: 1.4;
         margin-bottom: 1rem;
     }
@@ -237,7 +239,7 @@
     .order-price {
         font-size: 1.1rem;
         font-weight: 700;
-        color: #38C1B9;
+        color: var(--primary-color);
     }
 
     .order-actions {
@@ -258,14 +260,14 @@
     }
 
     .btn-details {
-        background: #64748b;
-        color: white;
+        background: var(--bg-muted);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
     }
 
     .btn-details:hover {
-        background: #475569;
-        transform: translateY(-1px);
-        color: white;
+        background: var(--border-color);
+        color: var(--text-primary);
     }
 
     .btn-pay {

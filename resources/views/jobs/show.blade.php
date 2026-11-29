@@ -1,126 +1,473 @@
+{{-- 
+    Halaman Detail Layanan (Freelancer)
+    Menampilkan detail lengkap layanan/jasa yang dibuat oleh freelancer.
+--}}
 @extends('layouts.freelancer')
 
 @section('title', 'Service Details - ' . $job->title)
+@section('page-title', 'Service Details')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
-        {{-- Header --}}
-        <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-800">Service Details</h1>
-            <div class="flex gap-2">
-                <a href="{{ route('freelancer.services.edit', $job->id) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                    Edit Service
-                </a>
-                <a href="{{ route('freelancer.services') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium">
-                    Back to List
-                </a>
+<style>
+/* Back Navigation Button */
+.back-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary, #64748b);
+    text-decoration: none;
+    font-size: 0.925rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    background: var(--bg-primary, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    transition: all 0.2s ease;
+    width: fit-content;
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+}
+
+.back-nav-btn:hover {
+    color: var(--primary-color, #38C1B9);
+    border-color: var(--primary-color, #38C1B9);
+    transform: translateX(-3px);
+    text-decoration: none;
+}
+
+.back-nav-btn iconify-icon {
+    font-size: 1.25rem;
+}
+
+/* Detail Card Container */
+.service-detail-container {
+    background: var(--bg-primary, #ffffff);
+    border-radius: 16px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+    overflow: hidden;
+    max-width: 950px;
+    width: 100%;
+    margin-bottom: 2rem;
+}
+
+/* Card Header */
+.service-detail-header {
+    background: var(--bg-secondary, #f8fafc);
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border-light, #f1f5f9);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.detail-header-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary, #1e293b);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-action-edit {
+    background: var(--primary-color, #38C1B9);
+    color: #ffffff;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(56, 193, 185, 0.25);
+}
+
+.btn-action-edit:hover {
+    background: var(--primary-hover, #2da89f);
+    transform: translateY(-1px);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.btn-action-back {
+    background: var(--bg-muted, #f1f5f9);
+    color: var(--text-secondary, #64748b);
+    border: 1px solid var(--border-color, #e2e8f0);
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-action-back:hover {
+    background: var(--border-color, #e2e8f0);
+    color: var(--text-primary, #1e293b);
+    text-decoration: none;
+}
+
+/* Card Body */
+.service-detail-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+/* Status Banner */
+.status-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-radius: 10px;
+    font-size: 0.925rem;
+    font-weight: 600;
+}
+
+.status-banner.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.status-banner.inactive {
+    background: rgba(239, 68, 68, 0.08);
+    color: #b91c1c;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.status-banner iconify-icon {
+    font-size: 1.4rem;
+}
+
+/* Media Grid (Image & Video) */
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+
+.media-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.media-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.media-image-preview {
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+}
+
+.media-video-container {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    height: 0;
+}
+
+.media-video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    background: var(--bg-secondary, #f8fafc);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-light, #f1f5f9);
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.info-label {
+    font-size: 0.775rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #94a3b8);
+}
+
+.info-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary, #1e293b);
+}
+
+.info-value-price {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary-color, #38C1B9);
+}
+
+.category-tag {
+    background: var(--bg-muted, #f1f5f9);
+    color: var(--text-primary, #1e293b);
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color, #e2e8f0);
+    width: fit-content;
+}
+
+.project-link-item {
+    color: var(--primary-color, #38C1B9);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    word-break: break-all;
+}
+
+.project-link-item:hover {
+    text-decoration: underline;
+}
+
+/* Description Section */
+.description-section {
+    border-top: 1px solid var(--border-light, #f1f5f9);
+    padding-top: 1.5rem;
+}
+
+.section-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.description-content {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-primary, #1e293b);
+    background: var(--bg-primary, #ffffff);
+    padding: 1.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-light, #f1f5f9);
+    white-space: pre-line;
+}
+
+/* Stats Section */
+.stats-section {
+    border-top: 1px solid var(--border-light, #f1f5f9);
+    padding-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.stat-box {
+    background: var(--bg-secondary, #f8fafc);
+    border: 1px solid var(--border-light, #f1f5f9);
+    padding: 1.25rem;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary, #1e293b);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--text-muted, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0.35rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .service-detail-header {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .service-detail-body {
+        padding: 1.5rem;
+    }
+
+    .detail-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+</style>
+
+{{-- Tombol Navigasi Kembali ke List --}}
+<a href="{{ route('freelancer.services') }}" class="back-nav-btn">
+    <iconify-icon icon="material-symbols:arrow-back-rounded"></iconify-icon>
+    <span>Kembali ke Daftar Layanan</span>
+</a>
+
+<div class="service-detail-container">
+    {{-- Card Header --}}
+    <div class="service-detail-header">
+        <h1 class="detail-header-title">
+            <iconify-icon icon="material-symbols:design-services-outline" style="color: var(--primary-color, #38C1B9);"></iconify-icon>
+            Service Details
+        </h1>
+        <div class="detail-header-actions">
+            <a href="{{ route('freelancer.services') }}" class="btn-action-back">
+                <iconify-icon icon="material-symbols:arrow-back"></iconify-icon>
+                <span>Back to List</span>
+            </a>
+            <a href="{{ route('freelancer.services.edit', $job->id) }}" class="btn-action-edit">
+                <iconify-icon icon="material-symbols:edit-square-outline"></iconify-icon>
+                <span>Edit Service</span>
+            </a>
+        </div>
+    </div>
+
+    {{-- Content Body --}}
+    <div class="service-detail-body">
+        {{-- Status Banner (Diperbaiki dari duplikasi) --}}
+        <div class="status-banner {{ $job->is_active ? 'active' : 'inactive' }}">
+            <iconify-icon icon="{{ $job->is_active ? 'material-symbols:check-circle' : 'material-symbols:cancel' }}"></iconify-icon>
+            <span>Status: {{ $job->is_active ? 'Active (Visible to Clients)' : 'Inactive (Hidden from Marketplace)' }}</span>
+        </div>
+
+        {{-- Cover Image & Video Section --}}
+        @if($job->image || $job->video_link)
+            <div class="media-grid">
+                @if($job->image)
+                    <div class="media-box">
+                        <label class="media-label">Cover Image</label>
+                        <img src="{{ Storage::url($job->image) }}" alt="{{ $job->title }}" class="media-image-preview">
+                    </div>
+                @endif
+
+                @if($job->video_link)
+                    <div class="media-box">
+                        <label class="media-label">Video Preview</label>
+                        <div class="media-video-container">
+                            @php
+                                $videoUrl = $job->video_link;
+                                $embedUrl = $videoUrl;
+                                if(str_contains($videoUrl, 'youtube.com/watch?v=')) {
+                                    $videoId = explode('v=', $videoUrl)[1];
+                                    $videoId = explode('&', $videoId)[0];
+                                    $embedUrl = 'https://www.youtube.com/embed/' . $videoId;
+                                } elseif(str_contains($videoUrl, 'youtu.be/')) {
+                                    $videoId = explode('youtu.be/', $videoUrl)[1];
+                                    $embedUrl = 'https://www.youtube.com/embed/' . $videoId;
+                                }
+                            @endphp
+                            <iframe src="{{ $embedUrl }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        {{-- Information Grid --}}
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Service Title</span>
+                <span class="info-value">{{ $job->title }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Category</span>
+                <span class="category-tag">
+                    <iconify-icon icon="material-symbols:category-outline"></iconify-icon>
+                    {{ $job->category ? $job->category->name : 'Uncategorized' }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Starting Price</span>
+                <span class="info-value-price">Rp{{ number_format($job->starting_price, 0, ',', '.') }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Created At</span>
+                <span class="info-value">{{ $job->created_at->format('d M Y, H:i') }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Last Updated</span>
+                <span class="info-value">{{ $job->updated_at->format('d M Y, H:i') }}</span>
+            </div>
+
+            @if($job->project_link)
+                <div class="info-item">
+                    <span class="info-label">Project Example</span>
+                    <a href="{{ $job->project_link }}" target="_blank" class="project-link-item">
+                        <iconify-icon icon="material-symbols:open-in-new"></iconify-icon>
+                        {{ $job->project_link }}
+                    </a>
+                </div>
+            @endif
+        </div>
+
+        {{-- Description Section --}}
+        <div class="description-section">
+            <label class="section-label">Description</label>
+            <div class="description-content">
+                {{ $job->description }}
             </div>
         </div>
 
-        {{-- Content --}}
-        <div class="p-6 space-y-6">
-            {{-- Status Banner --}}
-            <div class="{{ $job->is_active ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700' }} border px-4 py-3 rounded-lg flex items-center gap-2">
-                <iconify-icon icon="{{ $job->is_active ? 'material-symbols:check-circle' : 'material-symbols:cancel' }}" class="text-xl"></iconify-icon>
-                <span class="font-medium">Status: {{ $job->is_active ? 'Active (Visible to Clients)' : 'Inactive (Hidden)' }}</span>
-                <span class="font-medium">Status: {{ $job->is_active ? 'Active (Visible to Clients)' : 'Inactive (Hidden)' }}</span>
-            </div>
-
-            {{-- Image & Video Section --}}
-            @if($job->image || $job->video_link)
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @if($job->image)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 mb-2">Cover Image</label>
-                            <img src="{{ Storage::url($job->image) }}" alt="{{ $job->title }}" class="w-full h-auto rounded-lg shadow-md border border-gray-100 object-cover" style="max-height: 300px;">
-                        </div>
-                    @endif
-
-                    @if($job->video_link)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-500 mb-2">Video Preview</label>
-                            <div class="aspect-w-16 aspect-h-9 rounded-lg overflow-hidden shadow-md border border-gray-100">
-                                @php
-                                    $videoUrl = $job->video_link;
-                                    $embedUrl = $videoUrl;
-                                    if(str_contains($videoUrl, 'youtube.com/watch?v=')) {
-                                        $videoId = explode('v=', $videoUrl)[1];
-                                        $videoId = explode('&', $videoId)[0];
-                                        $embedUrl = 'https://www.youtube.com/embed/' . $videoId;
-                                    } elseif(str_contains($videoUrl, 'youtu.be/')) {
-                                        $videoId = explode('youtu.be/', $videoUrl)[1];
-                                        $embedUrl = 'https://www.youtube.com/embed/' . $videoId;
-                                    }
-                                @endphp
-                                <iframe src="{{ $embedUrl }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full" style="min-height: 250px; width: 100%;"></iframe>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            @endif
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {{-- Left Column --}}
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 mb-1">Service Title</label>
-                        <p class="text-lg font-semibold text-gray-900">{{ $job->title }}</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 mb-1">Category</label>
-                        <p class="text-gray-800 bg-gray-100 px-3 py-1 rounded-full inline-block text-sm">
-                            {{ $job->category ? $job->category->name : 'Uncategorized' }}
-                        </p>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 mb-1">Starting Price</label>
-                        <p class="text-xl font-bold text-teal-600">
-                            Rp{{ number_format($job->starting_price, 0, ',', '.') }}
-                        </p>
-                    </div>
-                </div>
-
-                {{-- Right Column --}}
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 mb-1">Created At</label>
-                        <p class="text-gray-700">{{ $job->created_at->format('d M Y, H:i') }}</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500 mb-1">Last Updated</label>
-                        <p class="text-gray-700">{{ $job->updated_at->format('d M Y, H:i') }}</p>
-                    </div>
-                    
-                    @if($job->project_link)
-                    <div>
-                         <label class="block text-sm font-medium text-gray-500 mb-1">Project Example</label>
-                         <a href="{{ $job->project_link }}" target="_blank" class="text-teal-600 hover:underline break-all">
-                             {{ $job->project_link }}
-                         </a>
-                    </div>
-                    @endif
-                </div>
-            </div>
-
-            {{-- Description --}}
-            <div class="border-t pt-6">
-                <label class="block text-sm font-medium text-gray-500 mb-2">Description</label>
-                <div class="prose max-w-none text-gray-800">
-                    {!! nl2br(e($job->description)) !!}
-                </div>
-            </div>
-            
-            {{-- Stats (Optional) --}}
-            <div class="border-t pt-6 grid grid-cols-3 gap-4 text-center">
-                <div class="p-4 bg-gray-50 rounded-lg">
-                    <div class="text-2xl font-bold text-gray-800">{{ $job->offers()->count() }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Total Offers</div>
-                </div>
-                {{-- Can add more stats here if available --}}
+        {{-- Performance Stats --}}
+        <div class="stats-section">
+            <div class="stat-box">
+                <div class="stat-number">{{ $job->offers()->count() }}</div>
+                <div class="stat-label">Total Offers Received</div>
             </div>
         </div>
     </div>

@@ -27,7 +27,7 @@
             <iconify-icon icon="material-symbols:chat"></iconify-icon>
         </div>
         <span class="nav-text">Chat</span>
-        <span class="nav-badge">3</span>
+        <span class="nav-badge" id="chat-badge" style="{{ ($unreadChatCount ?? 0) > 0 ? '' : 'display: none;' }}">{{ $unreadChatCount ?? 0 }}</span>
     </a>
 
      <a href="{{ route('freelancer.services') }}" class="nav-item {{ request()->routeIs('freelancer.services*') ? 'active' : '' }}">
@@ -225,6 +225,12 @@
 @section('page-title', 'Orders from Clients')
 
 @section('content')
+@include('partials.dashboard-greeting', [
+    'role' => 'freelancer',
+    'stats' => [
+        ['value' => $orders->count(), 'label' => 'Orders'],
+    ],
+])
 <div class="client-orders-section">
     <div class="section-header">
         <div class="header-left">
@@ -438,8 +444,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.6rem 1rem;
-    border: 2px solid var(--border-color);
-    background: white;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
     color: var(--text-secondary);
     border-radius: 10px;
     font-size: 0.9rem;
@@ -467,9 +473,9 @@
 
 .sort-select {
     padding: 0.6rem 1rem;
-    border: 2px solid var(--border-color);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    background: white;
+    background: var(--bg-primary);
     color: var(--text-primary);
     font-size: 0.9rem;
     cursor: pointer;
@@ -534,13 +540,16 @@
 
 /* Order Card */
 .order-card {
-    background: white;
-    border: 2px solid var(--border-light);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 1.5rem;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
 }
 
 .order-card:hover {
@@ -567,6 +576,77 @@
 
 .order-card.hidden {
     display: none;
+}
+
+/* Order Card Header */
+.order-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.client-name {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.order-meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.category {
+    background: var(--bg-muted);
+    color: var(--primary-color);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    text-transform: capitalize;
+}
+
+.status {
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status.paid, .status.completed {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status.dp {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status.pending, .status.new, .status.urgent {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.budget {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.deadline {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
 }
 
 /* Order Card Header */

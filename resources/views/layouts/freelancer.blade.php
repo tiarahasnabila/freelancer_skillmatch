@@ -28,9 +28,8 @@
             <iconify-icon icon="material-symbols:chat"></iconify-icon>
         </div>
         <span class="nav-text">Chat</span>
-        @if(isset($chatCount) && $chatCount > 0)
-            <span class="nav-badge">{{ $chatCount }}</span>
-        @endif
+        @php $displayCount = $unreadChatCount ?? $chatCount ?? 0; @endphp
+        <span class="nav-badge" id="chat-badge" style="{{ $displayCount > 0 ? '' : 'display: none;' }}">{{ $displayCount }}</span>
     </a>
     
    
